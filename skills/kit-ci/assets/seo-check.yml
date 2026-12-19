@@ -31,7 +31,7 @@ jobs:
 
       - name: Install the SEO checker
         run: |
-          git clone --depth 1 --branch v2.0.0 \
+          git clone --depth 1 --branch v2.0.1 \
             https://github.com/kshyatisekhar-panda/claude-seo-kit.git "$RUNNER_TEMP/seo-kit"
           pip install -r "$RUNNER_TEMP/seo-kit/requirements.txt"
 

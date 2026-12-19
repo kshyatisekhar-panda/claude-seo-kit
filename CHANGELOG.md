@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 (2026-12-19)
+
+- Output is UTF-8 on every platform, so å, ä and ö no longer come out garbled when piped on Windows.
+- Guide sites that list many businesses are recognised as directories and no longer get rules meant for a single business's own site.
+- Language redirects from the site root are no longer reported as temporary redirects.
+
 ## 2.0.0 (2026-11-16)
 
 A complete rewrite. Claude SEO Kit is now built from scratch on its own
