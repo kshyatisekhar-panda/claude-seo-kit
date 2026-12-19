@@ -24,9 +24,21 @@ def is_local(pages: list[dict]) -> bool:
     return has_phone and has_map
 
 
+def is_directory(pages: list[dict]) -> bool:
+    """A guide listing several different businesses, not one business's own site."""
+    names = {str(o.get("name", "")).strip().lower() for p in pages for o in p["jsonld"]
+             if set(types_of(o)) & LOCAL_TYPES and o.get("name")}
+    return len(names) > 3
+
+
 def site_rules(site: dict, add) -> None:
     pages = site["pages"]
     if not pages or not is_local(pages):
+        return
+    if is_directory(pages):
+        # Per-business markup is still checked page by page in rules/schema.py;
+        # NAP, call links and map links only make sense for one business.
+        site["directory"] = True
         return
     site["local"] = True
     businesses = [o for p in pages for o in p["jsonld"] if set(types_of(o)) & LOCAL_TYPES]

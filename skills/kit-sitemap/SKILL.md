@@ -10,7 +10,7 @@ argument-hint: "<url> | generate"
 license: MIT
 metadata:
   author: kshyatisekhar-panda
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Sitemaps

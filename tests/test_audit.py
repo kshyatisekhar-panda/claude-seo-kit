@@ -147,3 +147,36 @@ def test_redirect_verify_with_real_responses(site):
 
     report = redirects.verify([("/old", "/menu")], site.base)
     assert report["ok"] == 1, report
+
+
+def test_directory_sites_skip_single_business_rules():
+    from seokit.rules import local
+
+    def cafe_page(name):
+        return {"url": f"https://guide.example/{name}", "jsonld_types": ["CafeOrCoffeeShop"], "phones": [],
+                "links": [], "jsonld": [{"@type": "CafeOrCoffeeShop", "name": name}]}
+
+    site = {"pages": [cafe_page(n) for n in ("A", "B", "C", "D")]}
+    got = []
+    local.site_rules(site, lambda f, page="": got.append(f))
+    assert got == [] and site["directory"] and "local" not in site
+    one = {"pages": [cafe_page("A")]}
+    local.site_rules(one, lambda f, page="": got.append(f))
+    assert one["local"] and any(f.id == "local-address-incomplete" for f in got)
+
+
+def test_root_language_redirect_is_not_flagged():
+    from seokit.net import Response
+    from seokit.rules import technical
+
+    page = {"url": "https://ex.com/en", "robots": "", "title": "t", "title_count": 1, "canonical": "https://ex.com/en",
+            "canonical_count": 1, "has_viewport": True, "lang": "en", "images": [], "hreflang": [], "links": []}
+    got = []
+    root = Response(url="https://ex.com/", final_url="https://ex.com/en", status=200,
+                    redirects=[("https://ex.com/", 307)])
+    technical.page_rules(page, root, got.append)
+    assert not any(f.id == "redirect-temporary" for f in got)
+    deep = Response(url="https://ex.com/old", final_url="https://ex.com/en", status=200,
+                    redirects=[("https://ex.com/old", 302)])
+    technical.page_rules(page, deep, got.append)
+    assert any(f.id == "redirect-temporary" for f in got)

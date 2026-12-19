@@ -22,7 +22,9 @@ def page_rules(page: dict, res, add) -> None:
         add(Finding("redirect-chain", "technical", "medium", "Redirect chain",
                     detail=f"{len(res.redirects)} hops before the page loads.",
                     fix="Point links and redirects straight at the final URL."))
-    if res.redirects and any(code in (302, 307) for _, code in res.redirects):
+    temporary = [(u, c) for u, c in res.redirects if c in (302, 307)
+                 and urlsplit(u).path not in ("", "/")]  # root language redirects are fine
+    if temporary:
         add(Finding("redirect-temporary", "technical", "low", "Temporary redirect used",
                     detail="302 or 307 tells search engines the move is temporary.",
                     fix="Use 301 or 308 for permanent moves."))

@@ -171,7 +171,7 @@ def audit(url: str, max_pages: int = 30, with_psi: bool = False, delay: float = 
     areas = [a for a in AREAS if a != "local" or site.get("local")]
     scores = area_scores(findings, len(pages), areas)
     types = {t for p in pages for t in p["jsonld_types"]}
-    business = ("local" if site.get("local") else "ecommerce" if "Product" in types
+    business = ("local" if site.get("local") else "directory" if site.get("directory") else "ecommerce" if "Product" in types
                 else "publisher" if types & {"Article", "BlogPosting", "NewsArticle"} else "general")
     return {
         "url": url,

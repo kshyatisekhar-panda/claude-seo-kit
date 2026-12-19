@@ -11,7 +11,7 @@ argument-hint: "<url> [--max-pages 30] [--psi]"
 license: MIT
 metadata:
   author: kshyatisekhar-panda
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Site Audit

@@ -80,3 +80,12 @@ def test_tool_subcommands_dispatch(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["redirects", "-h"])
     assert exc.value.code == 0 and "plan" in capsys.readouterr().out
+
+
+def test_output_is_utf8_when_piped(tmp_path):
+    page = tmp_path / "p.html"
+    page.write_text('<html lang="sv"><head><title>Kafé i Malmö</title></head><body></body></html>', encoding="utf-8")
+    env = {**__import__("os").environ, "PYTHONIOENCODING": "cp1252", "SEOKIT_HOME": str(tmp_path)}
+    out = subprocess.run([sys.executable, str(ROOT / "run.py"), "schema", str(page)], capture_output=True, env=env)
+    assert out.returncode == 0
+    out.stdout.decode("utf-8")  # must not raise
